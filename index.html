@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IQ Testi - Görsel Hafıza ve Mantık</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .pattern-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 8px; 
+            width: 120px; 
+            height: 120px; 
+        }
+        .pattern-cell { 
+            border: 2px solid #e5e7eb; 
+            border-radius: 4px; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pattern-cell:hover { border-color: #3b82f6; }
+        .pattern-cell.filled { background-color: #3b82f6; }
+        .sequence-item {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* FUAT Animations */
+        @keyframes fuatBounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+            10% { transform: translateY(-30px) scale(1.1) rotate(-5deg); }
+            30% { transform: translateY(-15px) scale(1.05) rotate(5deg); }
+            60% { transform: translateY(-10px) scale(1.02) rotate(-2deg); }
+        }
+        
+        @keyframes fuatGlow {
+            0%, 100% { text-shadow: 0 0 20px #ff6b6b, 0 0 40px #4ecdc4, 0 0 60px #45b7d1; }
+            50% { text-shadow: 0 0 40px #feca57, 0 0 80px #ff9ff3, 0 0 120px #54a0ff; }
+        }
+        
+        @keyframes fuatRainbow {
+            0% { background: linear-gradient(45deg, #ff6b6b, #4ecdc4); }
+            25% { background: linear-gradient(45deg, #feca57, #ff9ff3); }
+            50% { background: linear-gradient(45deg, #54a0ff, #5f27cd); }
+            75% { background: linear-gradient(45deg, #00d2d3, #ff9ff3); }
+            100% { background: linear-gradient(45deg, #ff6b6b, #4ecdc4); }
+        }
+        
+        .fuat-active {
+            animation: fuatBounce 2s infinite, fuatGlow 1.5s infinite, fuatRainbow 3s infinite;
+            background-clip: text !important;
+            -webkit-background-clip: text !important;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: confettiFall 3s linear infinite;
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">IQ Testi</h1>
+            <p class="text-slate-600">Görsel hafıza ve mantık yeteneklerinizi test edin</p>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="bg-white rounded-2xl shadow-lg p-8 text-center fade-in">
+            <div class="mb-6">
+                <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-semibold text-slate-800 mb-4">IQ Testine Hoş Geldiniz</h2>
+                <p class="text-slate-600 mb-6">Bu test 20 sorudan oluşmaktadır ve yaklaşık 10-15 dakika sürecektir. Sorular görsel hafıza, mantık ve problem çözme yeteneklerinizi ölçecektir.</p>
+                <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-blue-800 mb-2">Test Kuralları:</h3>
+                    <ul class="text-blue-700 text-sm space-y-1">
+                        <li>• Her soru için yeterli zaman ayırın</li>
+                        <li>• İlk içgüdünüze güvenin</li>
+                        <li>• Tüm soruları cevaplayın</li>
+                        <li>• Dış yardım almayın</li>
+                    </ul>
+                </div>
+            </div>
+            <button onclick="startTest()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                Teste Başla
+            </button>
+        </div>
+
+        <!-- Test Screen -->
+        <div id="test-screen" class="hidden">
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-lg p-4 mb-6 shadow-sm">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-slate-600">İlerleme</span>
+                    <span class="text-sm font-medium text-slate-600"><span id="current-question">1</span>/20</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div id="question-container" class="bg-white rounded-2xl shadow-lg p-8 fade-in">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-between mt-6">
+                <button id="prev-btn" onclick="previousQuestion()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2 rounded-lg font-medium transition-colors" disabled>
+                    Önceki
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors" disabled>
+                    Sonraki
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden bg-white rounded-2xl shadow-lg p-8 text-center fade-in">
+            <div class="mb-6">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Test Tamamlandı!</h2>
+                <p class="text-slate-600 mb-6">Sonuçlarınız hazırlandı</p>
+                
+                <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 text-white mb-6">
+                    <h3 class="text-lg font-semibold mb-2">Tahmini IQ Skorunuz</h3>
+                    <div class="text-5xl font-bold mb-2" id="iq-score">0</div>
+                    <p class="text-blue-100" id="iq-category">Hesaplanıyor...</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-slate-800 mb-1">Doğru Cevap</h4>
+                        <p class="text-2xl font-bold text-green-600" id="correct-answers">0</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-slate-800 mb-1">Başarı Oranı</h4>
+                        <p class="text-2xl font-bold text-blue-600" id="success-rate">0%</p>
+                    </div>
+                </div>
+
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <p class="text-yellow-800 text-sm">
+                        <strong>Not:</strong> Bu test eğlence amaçlıdır ve profesyonel bir IQ testi değildir. 
+                        Gerçek IQ değerlendirmesi için uzman görüşü alınmalıdır.
+                    </p>
+                </div>
+            </div>
+            
+            <button onclick="restartTest()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                Tekrar Test Ol
+            </button>
+            
+            <!-- Gizli Buton -->
+            <button id="secret-btn" onclick="showFuat()" class="fixed bottom-4 right-4 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors opacity-50 hover:opacity-100">
+                Gizli Buton
+            </button>
+        </div>
+        
+        <!-- FUAT Overlay -->
+        <div id="fuat-overlay" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
+            <div class="text-center">
+                <div id="fuat-text" class="text-9xl font-black text-transparent bg-gradient-to-r from-yellow-400 via-red-500 to-pink-500 bg-clip-text animate-pulse mb-8">
+                    FUAT
+                </div>
+                <div id="confetti-container" class="absolute inset-0 pointer-events-none"></div>
+                <button onclick="hideFuat()" class="bg-white text-black px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let questions = [];
+        let startTime = Date.now();
+
+        // Test questions with visual memory focus - all items disappear after short time
+        const testQuestions = [
+            {
+                type: 'pattern',
+                question: 'Deseni 1 saniye boyunca inceleyin, sonra aynısını oluşturun:',
+                pattern: [1, 0, 1, 0, 1, 0, 1, 0, 1],
+                timeLimit: 1000
+            },
+            {
+                type: 'sequence',
+                question: 'Bu sayı dizisinde eksik olan sayı nedir? (2 saniye sonra kaybolacak)',
+                sequence: [2, 4, 8, 16, '?', 64],
+                options: ['24', '32', '28', '30'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'Kaç tane farklı şekil vardı? (2 saniye sonra kaybolacak)',
+                shapes: ['🔴', '🔵', '🟢', '🔺', '⭐', '🔴', '🔵'],
+                options: ['3', '4', '5', '6'],
+                correct: 2,
+                timeLimit: 3000
+            },
+            {
+                type: 'pattern',
+                question: 'Bu deseni hatırlayın ve tekrar oluşturun (1 saniye):',
+                pattern: [1, 1, 0, 1, 0, 0, 0, 1, 1],
+                timeLimit: 1000
+            },
+            {
+                type: 'sequence',
+                question: 'Hangi sayı eksikti? (2 saniye sonra kaybolacak)',
+                sequence: [5, 10, 15, '?', 25, 30],
+                options: ['18', '20', '22', '24'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'Kaç tane kırmızı daire vardı? (2 saniye sonra kaybolacak)',
+                shapes: ['🔴', '🔵', '🔴', '🟢', '🔴', '🔵', '🔴'],
+                options: ['2', '3', '4', '5'],
+                correct: 2,
+                timeLimit: 3000
+            },
+            {
+                type: 'pattern',
+                question: 'Deseni ezberleyin (1 saniye):',
+                pattern: [0, 1, 0, 1, 1, 1, 0, 1, 0],
+                timeLimit: 1000
+            },
+            {
+                type: 'sequence',
+                question: 'Bu Fibonacci dizisinde sonraki sayı neydi? (2 saniye sonra kaybolacak)',
+                sequence: [1, 1, 2, 3, 5, 8, '?'],
+                options: ['11', '13', '15', '10'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'Hangi renk en çok tekrar ediyordu? (2 saniye sonra kaybolacak)',
+                shapes: ['🔴', '🔵', '🔴', '🟢', '🔴', '🟡', '🔴'],
+                options: ['Kırmızı', 'Mavi', 'Yeşil', 'Sarı'],
+                correct: 0,
+                timeLimit: 3000
+            },
+            {
+                type: 'sequence',
+                question: 'Bu harf dizisinde eksik olan neydi? (2 saniye sonra kaybolacak)',
+                sequence: ['A', 'C', 'F', 'J', '?'],
+                options: ['M', 'N', 'O', 'P'],
+                correct: 2,
+                timeLimit: 3000
+            },
+            {
+                type: 'pattern',
+                question: 'Deseni hatırlayın (1 saniye):',
+                pattern: [1, 0, 1, 1, 0, 1, 1, 0, 1],
+                timeLimit: 1000
+            },
+            {
+                type: 'visual',
+                question: 'Kaç farklı emoji türü vardı? (2 saniye sonra kaybolacak)',
+                shapes: ['😀', '😎', '😀', '🤔', '😎', '😀', '🤔', '😎'],
+                options: ['2', '3', '4', '5'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'sequence',
+                question: 'Hangi sayı sırada eksikti? (2 saniye sonra kaybolacak)',
+                sequence: [100, 81, 64, 49, '?', 25],
+                options: ['36', '35', '34', '33'],
+                correct: 0,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'Ortadaki şekil neydi? (2 saniye sonra kaybolacak)',
+                shapes: ['⭐', '🌙', '☀️', '🌙', '⭐'],
+                options: ['⭐', '🌙', '☀️', '🌟'],
+                correct: 2,
+                timeLimit: 3000
+            },
+            {
+                type: 'pattern',
+                question: 'Bu karmaşık deseni ezberleyin (1 saniye):',
+                pattern: [1, 1, 0, 0, 1, 0, 1, 1, 0],
+                timeLimit: 1000
+            },
+            {
+                type: 'sequence',
+                question: 'Çift sayılar arasında eksik olan neydi? (2 saniye sonra kaybolacak)',
+                sequence: [2, 6, 10, '?', 18, 22],
+                options: ['12', '14', '16', '18'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'İlk ve son şekil aynı mıydı? (2 saniye sonra kaybolacak)',
+                shapes: ['🔺', '🔴', '🔵', '🟢', '🔺'],
+                options: ['Evet', 'Hayır', 'Benzer', 'Emin değilim'],
+                correct: 0,
+                timeLimit: 3000
+            },
+            {
+                type: 'sequence',
+                question: 'Bu alfabetik dizide sonraki harf neydi? (2 saniye sonra kaybolacak)',
+                sequence: ['Z', 'Y', 'X', 'W', '?'],
+                options: ['V', 'U', 'T', 'S'],
+                correct: 0,
+                timeLimit: 3000
+            },
+            {
+                type: 'visual',
+                question: 'Kaç tane yıldız vardı? (2 saniye sonra kaybolacak)',
+                shapes: ['⭐', '🌙', '⭐', '☀️', '⭐', '🌙', '⭐'],
+                options: ['3', '4', '5', '6'],
+                correct: 1,
+                timeLimit: 3000
+            },
+            {
+                type: 'pattern',
+                question: 'Son desen - dikkatli olun (1 saniye):',
+                pattern: [0, 1, 1, 0, 1, 1, 0, 1, 1],
+                timeLimit: 1000
+            }
+        ];
+
+        function startTest() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            questions = [...testQuestions];
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            startTime = Date.now();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('question-container');
+            
+            // Update progress
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = ((currentQuestionIndex + 1) / 20) * 100 + '%';
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('next-btn').textContent = currentQuestionIndex === 19 ? 'Testi Bitir' : 'Sonraki';
+
+            let html = `<h3 class="text-xl font-semibold text-slate-800 mb-6">${question.question}</h3>`;
+
+            if (question.type === 'pattern') {
+                html += `
+                    <div class="text-center mb-6">
+                        <div id="pattern-display" class="pattern-grid mx-auto mb-4">
+                            ${question.pattern.map((cell, i) => 
+                                `<div class="pattern-cell ${cell ? 'filled' : ''}" data-index="${i}"></div>`
+                            ).join('')}
+                        </div>
+                        <p class="text-sm text-slate-600" id="pattern-timer">Deseni inceleme süresi: ${question.timeLimit/1000} saniye</p>
+                    </div>
+                    <div class="text-center">
+                        <div id="user-pattern" class="pattern-grid mx-auto mb-4" style="display: none;">
+                            ${Array(9).fill(0).map((_, i) => 
+                                `<div class="pattern-cell" data-index="${i}" onclick="togglePatternCell(${i})"></div>`
+                            ).join('')}
+                        </div>
+                        <p id="pattern-instruction" class="text-slate-600" style="display: none;">Gördüğünüz deseni oluşturun:</p>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    document.getElementById('pattern-display').style.display = 'none';
+                    document.getElementById('pattern-timer').style.display = 'none';
+                    document.getElementById('user-pattern').style.display = 'grid';
+                    document.getElementById('pattern-instruction').style.display = 'block';
+                }, question.timeLimit);
+
+            } else if (question.type === 'sequence') {
+                html += `
+                    <div class="text-center mb-6">
+                        <div id="sequence-display" class="flex justify-center items-center mb-4 space-x-2">
+                            ${question.sequence.map(item => 
+                                `<div class="sequence-item bg-slate-100 text-slate-800">${item}</div>`
+                            ).join('')}
+                        </div>
+                        <p class="text-sm text-slate-600" id="sequence-timer">Diziyi inceleme süresi: ${question.timeLimit/1000} saniye</p>
+                    </div>
+                    <div id="sequence-options" class="grid grid-cols-2 gap-3" style="display: none;">
+                        ${question.options.map((option, i) => 
+                            `<button class="option-btn p-3 border-2 border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors" onclick="selectAnswer(${i})">${option}</button>`
+                        ).join('')}
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    document.getElementById('sequence-display').style.display = 'none';
+                    document.getElementById('sequence-timer').style.display = 'none';
+                    document.getElementById('sequence-options').style.display = 'grid';
+                }, question.timeLimit);
+
+            } else if (question.type === 'visual') {
+                html += `
+                    <div class="text-center mb-6">
+                        <div id="visual-display" class="flex justify-center items-center mb-4 space-x-2">
+                            ${question.shapes.map(shape => 
+                                `<div class="text-4xl">${shape}</div>`
+                            ).join('')}
+                        </div>
+                        <p class="text-sm text-slate-600" id="visual-timer">Şekilleri inceleme süresi: ${question.timeLimit/1000} saniye</p>
+                    </div>
+                    <div id="visual-options" class="grid grid-cols-2 gap-3" style="display: none;">
+                        ${question.options.map((option, i) => 
+                            `<button class="option-btn p-3 border-2 border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors" onclick="selectAnswer(${i})">${option}</button>`
+                        ).join('')}
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    document.getElementById('visual-display').style.display = 'none';
+                    document.getElementById('visual-timer').style.display = 'none';
+                    document.getElementById('visual-options').style.display = 'grid';
+                }, question.timeLimit);
+
+            } else if (question.type === 'logic') {
+                html += `
+                    <div class="grid grid-cols-1 gap-3">
+                        ${question.options.map((option, i) => 
+                            `<button class="option-btn p-4 border-2 border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-left" onclick="selectAnswer(${i})">${option}</button>`
+                        ).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function togglePatternCell(index) {
+            const cell = document.querySelector(`#user-pattern .pattern-cell[data-index="${index}"]`);
+            cell.classList.toggle('filled');
+            
+            // Check if pattern is complete (at least one cell filled)
+            const filledCells = document.querySelectorAll('#user-pattern .pattern-cell.filled');
+            document.getElementById('next-btn').disabled = filledCells.length === 0;
+        }
+
+        function selectAnswer(answerIndex) {
+            // Remove previous selections
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-100');
+            });
+            
+            // Highlight selected answer
+            event.target.classList.add('border-blue-500', 'bg-blue-100');
+            
+            userAnswers[currentQuestionIndex] = answerIndex;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            // Save pattern answer if it's a pattern question
+            if (questions[currentQuestionIndex].type === 'pattern') {
+                const userPattern = [];
+                document.querySelectorAll('#user-pattern .pattern-cell').forEach((cell, i) => {
+                    userPattern[i] = cell.classList.contains('filled') ? 1 : 0;
+                });
+                userAnswers[currentQuestionIndex] = userPattern;
+            }
+
+            if (currentQuestionIndex < 19) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            let correctAnswers = 0;
+            const totalTime = Date.now() - startTime;
+
+            // Calculate score
+            userAnswers.forEach((answer, index) => {
+                const question = questions[index];
+                
+                if (question.type === 'pattern') {
+                    // Check pattern similarity
+                    let matches = 0;
+                    for (let i = 0; i < 9; i++) {
+                        if (answer[i] === question.pattern[i]) matches++;
+                    }
+                    if (matches >= 7) correctAnswers++; // Allow some tolerance
+                } else {
+                    if (answer === question.correct) correctAnswers++;
+                }
+            });
+
+            // Calculate IQ based on correct answers
+            let estimatedIQ = 0;
+            let category = '';
+            
+            if (correctAnswers >= 0 && correctAnswers <= 3) {
+                estimatedIQ = 'Fare';
+                category = 'Çok Düşük';
+            } else if (correctAnswers >= 4 && correctAnswers <= 9) {
+                estimatedIQ = 71;
+                category = 'Düşük Ortalama';
+            } else if (correctAnswers >= 10 && correctAnswers <= 16) {
+                estimatedIQ = 95;
+                category = 'Ortalama';
+            } else if (correctAnswers >= 17 && correctAnswers <= 18) {
+                estimatedIQ = 109;
+                category = 'Ortalama Üstü';
+            } else if (correctAnswers === 19) {
+                estimatedIQ = 121;
+                category = 'Yüksek Ortalama';
+            } else if (correctAnswers === 20) {
+                estimatedIQ = 160;
+                category = 'Çok Üstün Zeka';
+            }
+
+            // Animate results
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('success-rate').textContent = Math.round((correctAnswers / 20) * 100) + '%';
+            document.getElementById('iq-category').textContent = category;
+            
+            // Display IQ score
+            document.getElementById('iq-score').textContent = estimatedIQ;
+        }
+
+        function restartTest() {
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            userAnswers = [];
+        }
+
+        function showFuat() {
+            const overlay = document.getElementById('fuat-overlay');
+            const fuatText = document.getElementById('fuat-text');
+            const confettiContainer = document.getElementById('confetti-container');
+            
+            // Show overlay
+            overlay.classList.remove('hidden');
+            
+            // Add crazy animations to FUAT text
+            fuatText.classList.add('fuat-active');
+            
+            // Create confetti explosion
+            createConfetti(confettiContainer);
+            
+            // Play celebration sounds (visual representation)
+            setTimeout(() => {
+                fuatText.style.transform = 'scale(1.5) rotate(360deg)';
+                fuatText.style.transition = 'all 1s ease-in-out';
+            }, 500);
+            
+            // Add screen shake effect
+            document.body.style.animation = 'shake 0.5s ease-in-out 3';
+            
+            setTimeout(() => {
+                document.body.style.animation = '';
+                fuatText.style.transform = '';
+            }, 2000);
+        }
+        
+        function hideFuat() {
+            const overlay = document.getElementById('fuat-overlay');
+            const fuatText = document.getElementById('fuat-text');
+            const confettiContainer = document.getElementById('confetti-container');
+            
+            overlay.classList.add('hidden');
+            fuatText.classList.remove('fuat-active');
+            confettiContainer.innerHTML = '';
+        }
+        
+        function createConfetti(container) {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3'];
+            const emojis = ['🎉', '🎊', '🌟', '⭐', '💫', '🎈', '🎁', '🔥'];
+            
+            // Clear previous confetti
+            container.innerHTML = '';
+            
+            // Create 100 confetti pieces
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                const isEmoji = Math.random() > 0.7;
+                
+                if (isEmoji) {
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.fontSize = '20px';
+                    confetti.style.width = 'auto';
+                    confetti.style.height = 'auto';
+                } else {
+                    confetti.classList.add('confetti');
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                }
+                
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                
+                container.appendChild(confetti);
+            }
+            
+            // Remove confetti after animation
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a047a0f558b5df',t:'MTc1NzAxODE5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
